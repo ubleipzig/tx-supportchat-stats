@@ -39,5 +39,10 @@
     "psr-4": {
       "Ubl\\SupportchatStats\\Tests\\": "Tests/"
     }
+  },
+  "extra": {
+    "typo3/cms": {
+      "extension-key": "tx_supportchatstats"
+    }
   }
 }
