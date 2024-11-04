@@ -386,7 +386,7 @@ class StatsController extends BaseAbstractController
         if (false === preg_match('/^\d{1,3}\.\d{1,3}(\.\d{1,3})?$/', $version)) {
             throw \InvalidArgumentException('No correct format of typo3 version number');
         }
-        return VersionNumberUtility::convertVersionNumberToInteger(TYPO3_version)
+        return VersionNumberUtility::convertVersionNumberToInteger(VersionNumberUtility::getCurrentTypo3Version())
             >= VersionNumberUtility::convertVersionNumberToInteger($version);
     }
 

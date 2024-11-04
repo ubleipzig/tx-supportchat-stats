@@ -1,5 +1,13 @@
 # Change Log
 
+## [v1.0.0](https://github.com/ubleipzig/tx-supportchat-stats/tree/1.0.0)
+
+[Full Changelog](https://github.com/ubleipzig/tx-supportchat-stats/compare/0.1.2...1.0.0)
+
+* publish first major release Changes to _stable_ version
+* adjusts compatibility up to typo3 v10 
+* replaced deprecated global variable TYPO3_version by alternative method at _Controller\StatsController_ due to [90007](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/10.3/Deprecation-90007-GlobalConstantsTYPO3_versionAndTYPO3_branch.html#deprecation-90007-global-constants-typo3-version-and-typo3-branch)
+
 ## [v0.1.2](https://github.com/ubleipzig/tx-supportchat-stats/tree/0.1.2)
 
 [Full Changelog](https://github.com/ubleipzig/tx-supportchat-stats/compare/0.1.1...0.1.2)
