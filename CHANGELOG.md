@@ -1,5 +1,12 @@
 # Change Log
 
+## [v1.1.0](https://github.com/ubleipzig/tx-supportchat-stats/tree/1.1.0)
+
+[Full Changelog](https://github.com/ubleipzig/tx-supportchat-stats/compare/1.0.0...1.1.0)
+
+* adjusts compatibility up to typo3 v11, remove support of v9
+* remove deprecated global variable TYPO3_MODE [92947](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/11.0/Deprecation-92947-DeprecateTYPO3_MODEAndTYPO3_REQUESTTYPEConstants.html)
+
 ## [v1.0.0](https://github.com/ubleipzig/tx-supportchat-stats/tree/1.0.0)
 
 [Full Changelog](https://github.com/ubleipzig/tx-supportchat-stats/compare/0.1.2...1.0.0)

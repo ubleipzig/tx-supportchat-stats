@@ -43,8 +43,8 @@ $EM_CONF[$_EXTKEY] = [
     'CGLcompliance_note' => '',
     'constraints' => [
         'depends' => [
-            'typo3' => '9.5.0-10.4.99',
-            'supportchat' => '2.6.0',
+            'typo3' => '10.0.0-11.5.99',
+            'supportchat' => '2.8.0',
         ],
         'conflicts' => [
         ],

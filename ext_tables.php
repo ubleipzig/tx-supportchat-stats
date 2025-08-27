@@ -6,27 +6,26 @@ if (!defined('TYPO3_MODE')) {
 
 (function () {
 
-    if (TYPO3_MODE === 'BE') {
-        /* ===========================================================================
-            Register BE-Modules
-        =========================================================================== */
+    /* ===========================================================================
+        Register BE-Modules
+    =========================================================================== */
 
-        \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerModule(
-            'Ubl.SupportchatStats',
-            'system',
-            'supportchatstats',
-            'top',
-            [
-                'Chats' => 'display',
-                'Stats' => 'index'
-            ],
-            [
-                'access' => 'user,group',
-                'icon' => 'EXT:supportchat-stats/Resources/Public/Icons/module-supportchat-stats.svg',
-                'labels' => 'LLL:EXT:supportchat-stats/Resources/Private/Language/locallang_mod.xlf',
-            ]
-        );
-    }
+    \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerModule(
+        'Ubl.SupportchatStats',
+        'system',
+        'supportchatstats',
+        'top',
+        [
+            'Chats' => 'display',
+            'Stats' => 'index'
+        ],
+        [
+            'access' => 'user,group',
+            'icon' => 'EXT:supportchat-stats/Resources/Public/Icons/module-supportchat-stats.svg',
+            'labels' => 'LLL:EXT:supportchat-stats/Resources/Private/Language/locallang_mod.xlf',
+        ]
+    );
+
 
     /***************************************************************
      * TCA
