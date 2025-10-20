@@ -24,13 +24,17 @@ declare(strict_types=1);
  */
 namespace Ubl\SupportchatStats\Controller;
 
+use TYPO3\CMS\Backend\Template\ModuleTemplate;
+use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Imaging\IconFactory;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
-use TYPO3\CMS\Extbase\Mvc\View\ViewInterface;
-use TYPO3\CMS\Extbase\Mvc\Web\Routing\UriBuilder;
+use TYPO3\CMS\Extbase\Mvc\Request;
+use TYPO3\CMS\Extbase\Mvc\Web\Routing\UriBuilder as MvcUriBuilder;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
+use TYPO3Fluid\Fluid\View\ViewInterface;
 
 /**
  * Class BaseAbstractController
@@ -41,14 +45,6 @@ use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
  */
 abstract class BaseAbstractController extends ActionController
 {
-    /**
-     * Backend Template Container
-     *
-     * @var string
-     */
-    protected $defaultViewObjectName
-        = \TYPO3\CMS\Backend\View\BackendTemplateView::class;
-
     /**
      * Extension namespace
      *
@@ -74,6 +70,32 @@ abstract class BaseAbstractController extends ActionController
     private $pageUid;
 
     /**
+     * ModuleTemplate
+     *
+     * @var ModuleTemplate
+     * @access protected
+     */
+    protected ModuleTemplate $moduleTemplate;
+
+    /**
+     * ModulTemplateFactory
+     *
+     * @var ModuleTemplateFactory
+     * @access private
+     */
+    private ModuleTemplateFactory $moduleTemplateFactory;
+
+    /**
+     * Constructor for dependency injection
+     *
+     */
+    public function __construct(
+        ModuleTemplateFactory $moduleTemplateFactory
+    ){
+        $this->moduleTemplateFactory = $moduleTemplateFactory;
+    }
+
+    /**
      * Initializes the module
      *
      * @return void
@@ -92,31 +114,28 @@ abstract class BaseAbstractController extends ActionController
      *
      * @param ViewInterface $view
      */
-    protected function initializeView(ViewInterface $view)
+    protected function initializeView($view)
     {
-        /** @var BackendTemplateView $view */
-        parent::initializeView($view);
-
-        if ($view instanceof BackendTemplateView) {
-            $view->getModuleTemplate()->getPageRenderer()->loadRequireJsModule('TYPO3/CMS/Backend/Modal');
-            $view->getModuleTemplate()->getPageRenderer()->loadRequireJsModule('TYPO3/CMS/Backend/DateTimePicker');
-            $view->getModuleTemplate()->getDocHeaderComponent()->disable();
-        }
-        $this->createMenu();
+        $this->moduleTemplate = $this->moduleTemplateFactory->create($this->request);
+        self::getPageRenderer()->loadRequireJsModule('TYPO3/CMS/Backend/Modal');
+        self::getPageRenderer()->loadRequireJsModule('TYPO3/CMS/Backend/DateTimePicker');
+        $this->addHeaderMenu($this->request);
     }
 
     /**
      * Create menu
      *
+     * @param Request $request
+     *
      * @return void
      * @access protected
      */
-    protected function createMenu()
+    public function addHeaderMenu(Request $request)
     {
-        $uriBuilder = $this->objectManager->get(UriBuilder::class);
-        $uriBuilder->setRequest($this->request);
+        $uriBuilder = GeneralUtility::makeInstance(MvcUriBuilder::class);
+        $uriBuilder->setRequest($request);
 
-        $menu = $this->view->getModuleTemplate()->getDocHeaderComponent()->getMenuRegistry()->makeMenu();
+        $menu = $this->moduleTemplate->getDocHeaderComponent()->getMenuRegistry()->makeMenu();
         $menu->setIdentifier('supportchatstats');
 
         $actions = [
@@ -125,20 +144,20 @@ abstract class BaseAbstractController extends ActionController
         ];
 
         foreach ($actions as $action) {
+
             $item = $menu->makeMenuItem()
                 ->setTitle(
                 // TODO: make this more flexible and changeable by TypoScript or an alternative language file
                     $this->translate($action['label'])
                 )
-                ->setHref($uriBuilder->reset()->uriFor($action['action'], [], $action['controller']))
+                ->setHref((string) $this->uriBuilder->reset()->uriFor($action['action'], [], $action['controller']))
                 ->setActive(
                     $this->request->getControllerName() === $action['controller'] &&
                     $this->request->getControllerActionName() === $action['action']
                 );
             $menu->addMenuItem($item);
         }
-
-        $this->view->getModuleTemplate()->getDocHeaderComponent()->getMenuRegistry()->addMenu($menu);
+        $this->moduleTemplate->getDocHeaderComponent()->getMenuRegistry()->addMenu($menu);
     }
 
     /**
@@ -175,5 +194,15 @@ abstract class BaseAbstractController extends ActionController
     protected function translate(string $key, array $arguments = null): string
     {
         return LocalizationUtility::translate($key, 'supportchat-stats', $arguments) ?? '';
+    }
+
+    /**
+     * Returns PageRenderer class
+     *
+     * @return \TYPO3\CMS\Core\Page\PageRenderer
+     */
+    protected static function getPageRenderer(): PageRenderer
+    {
+        return GeneralUtility::makeInstance(PageRenderer::class);
     }
 }

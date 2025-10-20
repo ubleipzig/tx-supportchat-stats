@@ -10,8 +10,8 @@ Displays chat history and statistics for Typo3 extension [Supportchat][1]
   * Period selecting for view of chat per month, weekday and hour
 
 ## Requirements
-* Typo3 > 9.5 < 10.4.99
-* Supportchat > 2.6
+* Typo3 > 11.0 < 11.5.99
+* Supportchat > 2.9
 
 ## Installation
 

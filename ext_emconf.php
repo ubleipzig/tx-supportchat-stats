@@ -25,7 +25,7 @@ $EM_CONF[$_EXTKEY] = [
     'description' => 'Supportchat statistics for Typo3 Supportchat extension',
     'category' => 'misc',
     'shy' => 0,
-    'version' => '1.0.0',
+    'version' => '1.1.0',
     'dependencies' => '',
     'conflicts' => '',
     'priority' => '',
@@ -43,7 +43,7 @@ $EM_CONF[$_EXTKEY] = [
     'CGLcompliance_note' => '',
     'constraints' => [
         'depends' => [
-            'typo3' => '10.0.0-11.5.99',
+            'typo3' => '11.0.0-11.5.99',
             'supportchat' => '2.8.0',
         ],
         'conflicts' => [

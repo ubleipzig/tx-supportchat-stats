@@ -24,8 +24,10 @@ declare(strict_types=1);
  */
 namespace Ubl\SupportchatStats\Controller;
 
+use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Annotation as Extbase;
+use Ubl\SupportchatStats\Domain\Repository\Messages as MessagesRepository;
 
 /**
  * Class ChatsController
@@ -37,22 +39,31 @@ use TYPO3\CMS\Extbase\Annotation as Extbase;
 class ChatsController extends BaseAbstractController
 {
     /**
-     * messagesRepository
+     * Repository of messages
      *
-     * @var \Ubl\SupportchatStats\Domain\Repository\Messages
-     * @Extbase\Inject
+     * @var MessagesRepository
      */
-    protected $messagesRepository;
+    protected ?MessagesRepository $messagesRepository = null;
+
+    /**
+     * Inject MessagesRepository
+     *
+     * @param MessagesRepository $messagesRepository
+     */
+    public function injectMessagesRepository(MessagesRepository $messagesRepository): void
+    {
+        $this->messagesRepository = $messagesRepository;
+    }
 
     /**
      * Display content of a chat took place before
      *
      * @param int chatId
      *
+     * @return ResponseInterface
      * @access public
-     * @return void
      */
-    public function displayAction(int $chatId = null)
+    public function displayAction(int $chatId = null): ResponseInterface
     {
         $chatPids = array_column($this->messagesRepository->findAllChatPids(), 'chat_pid');
         $currentPid = ($chatId != null)
@@ -62,14 +73,16 @@ class ChatsController extends BaseAbstractController
         $messages = $this->messagesRepository->findMessagesByChatPid($currentPid);
         $this->view->assign('messages', $messages);
         $this->view->assign('currentId', $currentPid);
-        $this->view->assign('subsequentId', $chatPids[$currentKey-1]);
+        $this->view->assign('subsequentId', ($currentKey !== 0) ? $chatPids[$currentKey-1] : null);
         $this->view->assign('previousId', $chatPids[$currentKey+1]);
-        $this->view->assign('subsequentTenIds', $chatPids[$currentKey-10]);
+        $this->view->assign('subsequentTenIds', ($currentKey >= 10) ? $chatPids[$currentKey-10] : null);
         $this->view->assign('previousTenIds', $chatPids[$currentKey+10]);
         $this->view->assign(
             'listAllChats',
             $this->getChatsByDayAndPid($this->messagesRepository->listAllChats())
         );
+        $this->moduleTemplate->setContent($this->view->render());
+        return $this->htmlResponse($this->moduleTemplate->renderContent());
     }
 
     /**

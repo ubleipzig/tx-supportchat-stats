@@ -11,13 +11,13 @@ if (!defined('TYPO3_MODE')) {
     =========================================================================== */
 
     \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerModule(
-        'Ubl.SupportchatStats',
+        'SupportchatStats',
         'system',
         'supportchatstats',
         'top',
         [
-            'Chats' => 'display',
-            'Stats' => 'index'
+            Ubl\SupportchatStats\Controller\ChatsController::class => 'display',
+            Ubl\SupportchatStats\Controller\StatsController::class => 'index'
         ],
         [
             'access' => 'user,group',

@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace Ubl\SupportchatStats\Controller;
 
 use Http\Exception\UnexpectedValueException;
+use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Backend\Routing\Exception\ResourceNotFoundException;
 use TYPO3\CMS\Backend\Routing\Router;
 use TYPO3\CMS\Core\Context\Context;
@@ -32,6 +33,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\PathUtility;
 use TYPO3\CMS\Core\Utility\VersionNumberUtility;
 use TYPO3\CMS\Extbase\Annotation as Extbase;
+use Ubl\SupportchatStats\Domain\Repository\Chats as ChatsRepository;
 
 
 /**
@@ -44,12 +46,21 @@ use TYPO3\CMS\Extbase\Annotation as Extbase;
 class StatsController extends BaseAbstractController
 {
     /**
-     * messagesRepository
+     * Repository of chats
      *
-     * @var \Ubl\SupportchatStats\Domain\Repository\Chats
-     * @Extbase\Inject
+     * @var ChatsRepository
      */
-    protected $chatsRepository;
+    protected ?ChatsRepository $chatsRepository = null;
+
+    /**
+     * Inject ChatsRepository
+     *
+     * @param ChatsRepository $chatsRepository
+     */
+    public function injectChatsRepository(ChatsRepository $chatsRepository): void
+    {
+        $this->chatsRepository = $chatsRepository;
+    }
 
     /**
      * Initial controller
@@ -79,8 +90,8 @@ class StatsController extends BaseAbstractController
         parent::initializeView($view);
         $pathToJsLibrary = GeneralUtility::getIndpEnv('TYPO3_SITE_URL')
             . PathUtility::stripPathSitePrefix(ExtensionManagementUtility::extPath('supportchat-stats')) . 'Resources/Public/JavaScript/';
-        $pageRenderer = $this->view->getModuleTemplate()->getPageRenderer();
-        $pageRenderer->addJSInlineCode('supportchat-stats-chart', '
+        //$pageRenderer = $this->view->getModuleTemplate()->getPageRenderer();
+        self::getPageRenderer()->addJSInlineCode('supportchat-stats-chart', '
             require(["' . $pathToJsLibrary . 'libs/chartjs.min.js"], function(Chart){
                 Chart.defaults.font.size = 16;
                 let scChart = new Chart(
@@ -94,10 +105,10 @@ class StatsController extends BaseAbstractController
     /**
      * Initializes the current action
      *
-     * @return void
+     * @return ResponseInterface
      * @access public
      */
-    public function indexAction()
+    public function indexAction(): ResponseInterface
     {
         $this->getVars = GeneralUtility::_GP(
             $this->extensionNamespace . '_' . self::getModuleName()
@@ -108,7 +119,7 @@ class StatsController extends BaseAbstractController
                 $statsMethods[] = $name;
            }
         }
-        $stats = $this->getVars['statsSelect']
+        $stats = (isset($this->getVars['statsSelect']) && $this->getVars['statsSelect'] !== null)
             ? filter_var($this->getVars['statsSelect'], FILTER_SANITIZE_STRING)
             : $this->initController;
         if (false === in_array($stats, $statsMethods)) {
@@ -117,8 +128,8 @@ class StatsController extends BaseAbstractController
         $ret = $this->{$stats}();
         $statsTitle = 'module.stats.' . strtolower($stats) . '.title';
 
-        $pageRenderer = $this->view->getModuleTemplate()->getPageRenderer();
-        $pageRenderer->addJSInlineCode('supportchat-stats-data','
+        //$pageRenderer = $this->view->getModuleTemplate()->getPageRenderer();
+        self::getPageRenderer()->addJSInlineCode('supportchat-stats-data','
                 const labels = [' . implode(', ', $ret['labels']) . '];
                 const data = {
                   labels: labels,
@@ -133,7 +144,7 @@ class StatsController extends BaseAbstractController
                     type: "' . $ret['chart'] . '",
                     data: data,
                     plugins: [],
-                    options: { ' . ($ret['options'] ?: '')  . '}
+                    options: { ' . (isset($ret['options']) ? $ret['options'] : '')  . '}
                 };
         ', true, true);
 
@@ -143,6 +154,8 @@ class StatsController extends BaseAbstractController
             'statsOptions' => $this->getStatsOptions($statsMethods),
             'periodParameter' => $this->getPeriodParameter(),
         ]);
+        $this->moduleTemplate->setContent($this->view->render());
+        return $this->htmlResponse($this->moduleTemplate->renderContent());
     }
 
     /**
@@ -279,10 +292,11 @@ class StatsController extends BaseAbstractController
         if ($this->getVars == null) {
             throw new \UnexpectedValueException('GET/POST parameters have to be evaluated by extension.');
         }
-        $startDate = ($this->getVars["constraint"]["dateStart"]) ?: null;
+        $startDate = (isset($this->getVars["constraint"]) && isset($this->getVars["constraint"]["dateStart"]))
+            ? $this->getVars["constraint"]["dateStart"] : null;
         $stopDate = null;
         // Set last point of period always to end of day.
-        if ($this->getVars["constraint"]["dateStop"]) {
+        if (isset($this->getVars["constraint"]) && isset($this->getVars["constraint"]["dateStop"])) {
             $de = new \DateTime($this->getVars["constraint"]["dateStop"], new \DateTimeZone('UTC'));
             $stopDate = $de->format('Y-m-d') . 'T23:59:59Z';
         }
